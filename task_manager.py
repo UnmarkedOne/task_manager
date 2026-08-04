@@ -56,9 +56,9 @@ class TaskManager:
 
     def delete_task(self):
         while True:
-            print("These are your tasks:")
+            print("\nThese are your tasks:\n")
             for task in self.tasks:
-                print(f"\n{task}")
+                print(f"{task}")
             task_to_delete = input("Enter the description of the task to delete it: ")
             for task in self.tasks:
                 if task_to_delete == task['task_description']:
@@ -75,7 +75,40 @@ class TaskManager:
 
 
     def edit_task(self):
-        pass
+        while True:
+            print("\nThese are your tasks:\n")
+            for task in self.tasks:
+                print(f"{task}")
+            ask = input("\nEnter the description of the task to pick it: ")
+            for task in self.tasks:
+                if ask == task['task_description']:
+                    print("\nYou successfully picked the task.")
+                    chose = input("\nWhich part would you like to edit? (Enter only 'description', 'difficulty' or 'q' to quit): ").rstrip().lower()
+                    if chose == 'description':
+                        new_description = input("\nSet a new description for the task: ")
+                        task['task_description'] = new_description
+                        print("\nNew description set successfully!")
+                        break
+                    elif chose == 'difficulty':
+                        new_difficulty = input("\nSet a new difficulty: ")
+                        available_difficulty = ['easy', 'medium', 'hard']
+                        if new_difficulty == 'q':
+                            break
+                        elif new_difficulty not in available_difficulty:
+                            print("\nEnter only 'easy', 'medium', 'hard' or 'q' to quit.")
+                            continue
+                        elif new_difficulty in available_difficulty:
+                            print("\nYou successfully set a new difficulty!")
+                            task['difficulty'] = new_difficulty
+                            break
+                    elif chose == 'q':
+                        break
+                    else:
+                        print("\nEnter only 'difficulty', 'description' or 'q' to quit.")
+                        continue
+            else:
+                print("Task not found.")
+                continue
 
     def finish_task(self):
         pass
