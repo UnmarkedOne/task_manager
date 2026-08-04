@@ -7,6 +7,8 @@ class TaskManager:
 
     def menu(self):
         print("\nThis is a simple To-Do-List app.")
+        if self.tasks:
+            print("Here are your tasks:")
 
         while True:
             print("\nHere are all the things you can do in this app:")
@@ -35,7 +37,21 @@ class TaskManager:
                 print("\nPlease, enter a number from 1 to 6.")
 
     def add_task(self):
-        pass
+        while True:
+            print("\nTo add a new task you should give for it a nice description and a difficulty.")
+            description = input("\nGive that task a simple description: ")
+            difficulty = input("\nSet a difficulty (enter only 'easy', 'medium', 'hard' or 'q' to quit): ").rstrip().lower()
+            available_difficulty = ['easy', 'medium', 'hard']
+            if difficulty == 'q':
+                break
+            elif difficulty not in available_difficulty:
+                print("\nEnter only 'easy', 'medium', 'hard' or 'q' to quit.")
+                continue
+            task = {'task_description': description, 'difficulty': difficulty, 'completed': False}
+            self.tasks.append(task)
+            break
+
+
 
     def view_tasks(self):
         pass
