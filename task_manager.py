@@ -51,17 +51,32 @@ class TaskManager:
             self.tasks.append(task)
             break
 
-
-
     def view_tasks(self):
         pass
 
-    def complete_task(self):
-        pass
+    def delete_task(self):
+        while True:
+            print("These are your tasks:")
+            for task in self.tasks:
+                print(f"\n{task}")
+            task_to_delete = input("Enter the description of the task to delete it: ")
+            for task in self.tasks:
+                if task_to_delete == task['task_description']:
+                    self.tasks.remove(task)
+                    print("Task removed successfully!")
+                    break
+            else:
+                print("There is no task found to delete, maybe you spelled it wrong.")
+                action = input("Enter 'q' to quit or anything else to continue: ").rstrip().lower()
+                if action == 'q':
+                    break
+                else:
+                    continue
+
 
     def edit_task(self):
         pass
 
-    def delete_task(self):
+    def finish_task(self):
         pass
                         
