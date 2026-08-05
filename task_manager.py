@@ -131,6 +131,8 @@ class TaskManager:
                     chose = input("\nWhich part would you like to edit? (Enter only 'description', 'difficulty' or 'q' to quit): ").rstrip().lower()
                     if chose == 'description':
                         new_description = input("\nSet a new description for the task: ")
+                        if new_description == 'q':
+                            return
                         task['task_description'] = new_description
                         print("\nNew description set successfully!")
                         self.save()
@@ -158,7 +160,13 @@ class TaskManager:
 
     def load(self):
         if self.path.exists():
-            self.tasks = json.loads(self.path.read_text())
+            try:
+                self.tasks = json.loads(self.path.read_text())
+            except json.JSONDecodeError:
+                self.tasks = []
 
     def save(self):
-        self.path.write_text(json.dumps(self.tasks))
+        self.path.write_text(json.dumps(self.tasks, indent=4))
+
+taskmanager = TaskManager()
+taskmanager.menu()
