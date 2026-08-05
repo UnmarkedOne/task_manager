@@ -5,6 +5,8 @@ from random import randint
 class TaskManager:
     def __init__(self):
         self.tasks = []
+        self.path = Path("tasks.json")
+        self.load()
 
     def menu(self):
         print("\nThis is a simple To-Do-List app.")
@@ -67,6 +69,8 @@ class TaskManager:
                     break
             task = {'id': task_id, 'task_description': description, 'difficulty': difficulty}
             self.tasks.append(task)
+            print("\nYou successfully added a task!")
+            self.save()
             break
 
     def show_tasks(self):
@@ -96,6 +100,7 @@ class TaskManager:
                     if task_to_delete == task['id']:
                         self.tasks.remove(task)
                         print("\nTask removed successfully!")
+                        self.save()
                         break
                 else:
                     print("There is no task found to delete, maybe you spelled it wrong.")
@@ -128,6 +133,7 @@ class TaskManager:
                         new_description = input("\nSet a new description for the task: ")
                         task['task_description'] = new_description
                         print("\nNew description set successfully!")
+                        self.save()
                         break
                     elif chose == 'difficulty':
                         new_difficulty = input("\nSet a new difficulty: ")
@@ -139,6 +145,7 @@ class TaskManager:
                             continue
                         print("\nYou successfully set a new difficulty!")
                         task['difficulty'] = new_difficulty
+                        self.save()
                         break
                     elif chose == 'q':
                         return
@@ -148,4 +155,10 @@ class TaskManager:
             else:
                 print("Task not found.")
                 continue
- 
+
+    def load(self):
+        if self.path.exists():
+            self.tasks = json.loads(self.path.read_text())
+
+    def save(self):
+        self.path.write_text(json.dumps(self.tasks))
