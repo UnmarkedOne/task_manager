@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from random import randint
 
 class TaskManager:
     def __init__(self):
@@ -14,29 +15,36 @@ class TaskManager:
             print("\nHere are all the things you can do in this app:")
             print("\n1. Add task"
             "\n2. View tasks"
-            "\n3. Complete task"
-            "\n4. Edit task"
-            "\n5. Delete task"
-            "\n6. Exit")
+            "\n3. Edit task"
+            "\n4. Delete task"
+            "\n5. Exit")
 
-            action = int(input("\nEnter the number of the action to do it: "))
+            try:
+                action = input("\nEnter the number of the action to do it or 'q' to quit: ")
+                if action == 'q':
+                    break
+                action = int(action)
 
-            if action == 1:
-                self.add_task()
-            elif action == 2:
-                self.view_tasks()
-            elif action == 3:
-                self.complete_task()
-            elif action == 4:
-                self.edit_task()
-            elif action == 5:
-                self.delete_task()
-            elif action == 6:
-                break
-            else:   
-                print("\nPlease, enter a number from 1 to 6.")
+                if action == 1:
+                    self.add_task()
+                elif action == 2:
+                    self.view_tasks()
+                elif action == 3:
+                    self.edit_task()
+                elif action == 4:
+                    self.delete_task()
+                elif action == 5:
+                    break
+                else:   
+                    print("\nPlease, enter a number from 1 to 5.")
+            except ValueError:
+                print("\nEnter a number or 'q' to quit.")
+                continue
 
     def add_task(self):
+        if len(self.tasks) >= 100:
+            print("\nThere is no space left for new tasks, delete some.")
+            return
         while True:
             print("\nTo add a new task you should give for it a nice description and a difficulty.")
             description = input("\nGive that task a simple description: ")
@@ -47,41 +55,73 @@ class TaskManager:
             elif difficulty not in available_difficulty:
                 print("\nEnter only 'easy', 'medium', 'hard' or 'q' to quit.")
                 continue
-            task = {'task_description': description, 'difficulty': difficulty, 'completed': False}
+            while True:
+                new_id = randint(100, 999)
+                is_free = True
+                for task in self.tasks:
+                    if new_id == task['id']:
+                        is_free = False
+                        break
+                if is_free:
+                    task_id = new_id
+                    break
+            task = {'id': task_id, 'task_description': description, 'difficulty': difficulty}
             self.tasks.append(task)
             break
 
-    def view_tasks(self):
-        pass
+    def show_tasks(self):
+        print("\nThese are your tasks:")
+        for task in self.tasks:
+            print(f"\n[{task['id']}] {task['task_description']} | Difficulty: {task['difficulty']}")
 
+    def view_tasks(self):
+        if self.tasks:
+            self.show_tasks()
+            return
+        print("\nYou have no tasks.")
+        return
+    
     def delete_task(self):
         while True:
-            print("\nThese are your tasks:\n")
-            for task in self.tasks:
-                print(f"{task}")
-            task_to_delete = input("Enter the description of the task to delete it: ")
-            for task in self.tasks:
-                if task_to_delete == task['task_description']:
-                    self.tasks.remove(task)
-                    print("Task removed successfully!")
-                    break
-            else:
-                print("There is no task found to delete, maybe you spelled it wrong.")
-                action = input("Enter 'q' to quit or anything else to continue: ").rstrip().lower()
-                if action == 'q':
-                    break
+            if not self.tasks:
+                print("\nYou have no tasks to delete.")
+                return
+            self.view_tasks()
+            task_to_delete = input("\nEnter the id of the task to delete it or 'q' to quit: ")
+            if task_to_delete == 'q':
+                break
+            try:
+                task_to_delete = int(task_to_delete)
+                for task in self.tasks:
+                    if task_to_delete == task['id']:
+                        self.tasks.remove(task)
+                        print("\nTask removed successfully!")
+                        break
                 else:
+                    print("There is no task found to delete, maybe you spelled it wrong.")
+                    action = input("\nEnter 'q' to quit: ").rstrip().lower()
+                    if action == 'q':
+                        break
                     continue
-
+            except ValueError:
+                print("\nEnter a number or 'q' to quit.")
 
     def edit_task(self):
         while True:
-            print("\nThese are your tasks:\n")
+            if not self.tasks:
+                print("\nYou have no tasks to edit.")
+                return
+            self.view_tasks()
+            try:
+                ask = input("\nEnter id of the task you want to pick: ")
+                if ask == 'q':
+                    break
+                ask = int(ask)
+            except ValueError:
+                print("\nEnter a number.")
+                continue
             for task in self.tasks:
-                print(f"{task}")
-            ask = input("\nEnter the description of the task to pick it: ")
-            for task in self.tasks:
-                if ask == task['task_description']:
+                if ask == task['id']:
                     print("\nYou successfully picked the task.")
                     chose = input("\nWhich part would you like to edit? (Enter only 'description', 'difficulty' or 'q' to quit): ").rstrip().lower()
                     if chose == 'description':
@@ -93,23 +133,19 @@ class TaskManager:
                         new_difficulty = input("\nSet a new difficulty: ")
                         available_difficulty = ['easy', 'medium', 'hard']
                         if new_difficulty == 'q':
-                            break
+                            return
                         elif new_difficulty not in available_difficulty:
                             print("\nEnter only 'easy', 'medium', 'hard' or 'q' to quit.")
                             continue
-                        elif new_difficulty in available_difficulty:
-                            print("\nYou successfully set a new difficulty!")
-                            task['difficulty'] = new_difficulty
-                            break
-                    elif chose == 'q':
+                        print("\nYou successfully set a new difficulty!")
+                        task['difficulty'] = new_difficulty
                         break
+                    elif chose == 'q':
+                        return
                     else:
                         print("\nEnter only 'difficulty', 'description' or 'q' to quit.")
                         continue
             else:
                 print("Task not found.")
                 continue
-
-    def finish_task(self):
-        pass
-                        
+ 
